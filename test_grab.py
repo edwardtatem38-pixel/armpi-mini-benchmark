@@ -3,6 +3,8 @@
 # -----------------------------------------------------------------------------
 # First pick-up: picks the block up from the "+" square, lifts it, puts it back
 # down and lets go. Waits for Enter before each move.
+# After letting go it does "rise" (gripper still open) before "ready", so the
+# fingers do not close on the block and drag it on the way up.
 # Keep this file in the same folder as safe_arm.py and poses.py (/home/etatem38).
 #
 # Before running:
@@ -30,7 +32,8 @@ STEPS = [
     ("lift",  "LIFT: the block should come up with the gripper"),
     ("grab",  "lower the block back onto the \"+\" square"),
     ("reach", "let go: open the gripper"),
-    ("ready", "move up and away from the block"),
+    ("rise",  "lift clear of the block, gripper still open"),
+    ("ready", "close the gripper, high above the block"),
     ("home",  "finish"),
 ]
 
