@@ -77,6 +77,17 @@ POSES = {
         ("shoulder", 1600),
         ("base", 1500),
     ],
+    # The ready arm position with the gripper still WIDE OPEN. Used after
+    # letting go: the arm lifts clear of the block first, then closes at
+    # "ready". (Going straight from reach to ready closed the fingers on the
+    # way up and dragged the block off the "+" square.)
+    "rise": [
+        ("gripper", 1800),
+        ("wrist", 1200),
+        ("forearm", 1700),
+        ("shoulder", 1600),
+        ("base", 1500),
+    ],
     # Gripper only (1650 = holds a block, 1500 = closed).
     "gripper_open": [("gripper", 1650)],
     "gripper_closed": [("gripper", 1500)],

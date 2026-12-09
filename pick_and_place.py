@@ -2,7 +2,9 @@
 # pick_and_place.py
 # -----------------------------------------------------------------------------
 # The full pick-up from test_grab.py, run as ONE automatic action:
-#   home -> ready -> reach -> grab -> lift -> grab -> reach -> ready -> home
+#   home -> ready -> reach -> grab -> lift -> grab -> reach -> rise -> ready -> home
+# "rise" lifts the open gripper clear of the block BEFORE it closes at "ready",
+# so the fingers do not catch the block on the way up.
 # No "Press Enter" between steps, so it can be started by a script or by
 # Claude Code. Every move still goes through safe_arm's limit checks.
 #
@@ -41,7 +43,8 @@ STEPS = [
     ("lift",  "lift the block"),
     ("grab",  "lower the block back onto the \"+\" square"),
     ("reach", "let go"),
-    ("ready", "move up and away from the block"),
+    ("rise",  "lift clear of the block, gripper still open"),
+    ("ready", "close the gripper, high above the block"),
     ("home",  "finish"),
 ]
 
