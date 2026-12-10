@@ -47,7 +47,9 @@ LIMITS = {
     2: (700, 1800),   # wrist:    tested down to 700 in the reach session
     3: (1200, 2075),  # forearm:  tested up to 2075 in the reach session
     4: (1200, 2150),  # shoulder: tested up to 2150 in the reach session
-    5: (1200, 1800),  # base:     safe to at least these values (session 2)
+    5: (550, 1800),   # base:     550 = turned to the Stacking area (Benchmark 2).
+                      #           550 is near the servo's end (500): if it buzzes
+                      #           there, try 575 or 600 instead.
 }
 
 # Check the table itself when this file is loaded, so a typo like 18000

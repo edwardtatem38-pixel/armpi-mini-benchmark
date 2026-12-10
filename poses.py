@@ -32,6 +32,11 @@ import safe_arm  # our toolbox: limits, check() and move_many()
 # dropped it, so we try 1625. If the gripper buzzes, go back up by 25.
 GRIP = 1625
 
+# Base position that points the arm at the Stacking area, found with jog.py.
+# 550 is near the end of the servo's range (500). If the base buzzes or clicks
+# there, raise this to 575 or 600: the block still lands inside the square.
+STACK_BASE = 550
+
 POSES = {
     # Safe resting position: every joint centred, gripper closed.
     "home": [
@@ -87,6 +92,49 @@ POSES = {
         ("forearm", 1700),
         ("shoulder", 1600),
         ("base", 1500),
+    ],
+    # --- Stacking area (Benchmark 2) ---------------------------------------
+    # The base turns to STACK_BASE (550) only at lift height, so the block and
+    # fingers stay clear of the other blocks while turning.
+    # Carrying the block: lift height, turned to the Stacking area.
+    "carry": [
+        ("gripper", GRIP),
+        ("wrist", 1200),
+        ("forearm", 1700),
+        ("shoulder", 1600),
+        ("base", STACK_BASE),
+    ],
+    # Lowered over the Stacking area, block just above the table.
+    "stack_hover": [
+        ("gripper", GRIP),
+        ("wrist", 1125),
+        ("forearm", 1975),
+        ("shoulder", 2150),
+        ("base", STACK_BASE),
+    ],
+    # Block set down on the Stacking area, still held.
+    "stack_down": [
+        ("gripper", GRIP),
+        ("wrist", 1125),
+        ("forearm", 2075),
+        ("shoulder", 2150),
+        ("base", STACK_BASE),
+    ],
+    # Let go: gripper wide open, arm still down.
+    "stack_open": [
+        ("gripper", 1800),
+        ("wrist", 1125),
+        ("forearm", 2075),
+        ("shoulder", 2150),
+        ("base", STACK_BASE),
+    ],
+    # Lift clear of the block with the gripper still open (like "rise").
+    "stack_rise": [
+        ("gripper", 1800),
+        ("wrist", 1200),
+        ("forearm", 1700),
+        ("shoulder", 1600),
+        ("base", STACK_BASE),
     ],
     # Gripper only (1650 = holds a block, 1500 = closed).
     "gripper_open": [("gripper", 1650)],
