@@ -136,6 +136,61 @@ POSES = {
         ("shoulder", 1600),
         ("base", STACK_BASE),
     ],
+    # --- Stacking layers 1 and 2 (Benchmark 2) -----------------------------
+    # The poses above (stack_hover, stack_down, stack_open) are layer 0: the
+    # block goes on the table. These put a block on top of 1 or 2 blocks.
+    # The "down" poses were measured with jog_pose.py: a block was placed on
+    # the stack by hand and the gripper closed on it at GRIP.
+    #   layer 1 (on 1 block):  only the forearm changed, 2075 -> 1925.
+    #   layer 2 (on 2 blocks): wrist, forearm and shoulder all changed, to
+    #                          place the block straight on the stack.
+    # The "hover" poses were NOT measured: they are the "down" pose with the
+    # forearm 100 higher (lower number), so the block comes down onto the
+    # stack from above. Check them in the first real run.
+    "stack_hover_1": [
+        ("gripper", GRIP),
+        ("wrist", 1125),
+        ("forearm", 1825),
+        ("shoulder", 2150),
+        ("base", STACK_BASE),
+    ],
+    # Measured: block held on top of 1 block.
+    "stack_down_1": [
+        ("gripper", GRIP),
+        ("wrist", 1125),
+        ("forearm", 1925),
+        ("shoulder", 2150),
+        ("base", STACK_BASE),
+    ],
+    "stack_open_1": [
+        ("gripper", 1800),
+        ("wrist", 1125),
+        ("forearm", 1925),
+        ("shoulder", 2150),
+        ("base", STACK_BASE),
+    ],
+    "stack_hover_2": [
+        ("gripper", GRIP),
+        ("wrist", 975),
+        ("forearm", 1675),
+        ("shoulder", 2000),
+        ("base", STACK_BASE),
+    ],
+    # Measured: block held on top of 2 blocks.
+    "stack_down_2": [
+        ("gripper", GRIP),
+        ("wrist", 975),
+        ("forearm", 1775),
+        ("shoulder", 2000),
+        ("base", STACK_BASE),
+    ],
+    "stack_open_2": [
+        ("gripper", 1800),
+        ("wrist", 975),
+        ("forearm", 1775),
+        ("shoulder", 2000),
+        ("base", STACK_BASE),
+    ],
     # Gripper only (1650 = holds a block, 1500 = closed).
     "gripper_open": [("gripper", 1650)],
     "gripper_closed": [("gripper", 1500)],
