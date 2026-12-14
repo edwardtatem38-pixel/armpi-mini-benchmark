@@ -38,21 +38,25 @@ import types     # builds the pretend board module for --dry-run
 
 MOVE_SECONDS = 3.5  # a little slower than test_grab.py, since nobody presses Enter
 PAUSE_SECONDS = 1.0  # rest between moves, so each step is easy to see
+TURN_SECONDS = 7.0   # the base turns (carry, and the turn back) go slower: at
+                     # 3.5 s the held block swung in the fingertips when the
+                     # base stopped, pushed the forearm, and fell out
 COUNTDOWN = 3        # seconds of warning before the first real move
 
-# Each step is (pose name, what it should do).
+# Each step is (pose name, what it should do), and optionally its own time in
+# seconds. Steps without a time use MOVE_SECONDS.
 STEPS = [
     ("home",        "start position"),
     ("ready",       "lean out over the blocks"),
     ("reach",       "go down, gripper wide open around the block"),
     ("grab",        "squeeze the block"),
     ("lift",        "lift the block"),
-    ("carry",       "turn to the Stacking area, block held up high"),
+    ("carry",       "turn to the Stacking area, block held up high", TURN_SECONDS),
     ("stack_hover", "lower the block to just above the Stacking area"),
     ("stack_down",  "set the block down on the Stacking area"),
     ("stack_open",  "let go"),
     ("stack_rise",  "lift clear of the block, gripper still open"),
-    ("ready",       "turn back and close the gripper, up high"),
+    ("ready",       "turn back and close the gripper, up high", TURN_SECONDS),
     ("home",        "finish"),
 ]
 
@@ -113,9 +117,10 @@ def main():
     safe_arm.connect()
     done = 0
     try:
-        for number, (name, what) in enumerate(STEPS, start=1):
-            print(f"Step {number}/{len(STEPS)}: {name} ({what})")
-            poses.go_to(name, seconds=MOVE_SECONDS)
+        for number, (name, what, *own_time) in enumerate(STEPS, start=1):
+            seconds = own_time[0] if own_time else MOVE_SECONDS
+            print(f"Step {number}/{len(STEPS)}: {name} ({what}, {seconds}s)")
+            poses.go_to(name, seconds=seconds)
             done += 1
             if not args.dry_run:
                 time.sleep(PAUSE_SECONDS)
