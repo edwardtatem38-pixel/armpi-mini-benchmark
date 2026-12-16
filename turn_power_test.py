@@ -14,13 +14,26 @@
 #
 #   /usr/bin/python turn_power_test.py
 #       MOVES THE ARM, gripper EMPTY:
-#         home -> lift -> carry (turn to 550) -> lift (turn back) -> home
+#         home -> lift -> tuck -> carry (turn to 550) -> tuck (turn back)
+#         -> lift -> home
 #       Battery ON, nothing in the gripper, Stacking area clear.
+#
+#   /usr/bin/python turn_power_test.py --low
+#   /usr/bin/python turn_power_test.py --block --low
+#       The same, but at half-way height, like stack_block.py:
+#       lift_low -> carry_low (turn) -> lift_low (turn back).
+#       Run it EMPTY first to check the arm clears everything when turning low.
+#
+#   /usr/bin/python turn_power_test.py --block --base-only
+#       The same, but the two turns send ONLY the base (550 there, 1500
+#       back) instead of all five joints. The other joints get no command
+#       at all during the turns. Compare the two runs: if the extra forearm
+#       movement disappears, re-sending unchanged joints causes it.
 #
 #   /usr/bin/python turn_power_test.py --block
 #       MOVES THE ARM, WITH a block (put it squarely on the "+" first):
-#         home -> ready -> reach -> grab -> lift -> carry -> lift ->
-#         grab -> reach -> rise -> ready -> home
+#         home -> ready -> reach -> grab -> lift -> tuck -> carry -> tuck ->
+#         lift -> grab -> reach -> rise -> ready -> home
 #       It picks the block up, does the turn and back, and puts it back on
 #       the "+" (lowered while still held, then let go, like pick_and_place).
 #
@@ -41,10 +54,16 @@ READ_EVERY = 0.05    # seconds between voltage readings
 
 # Each step is (pose, seconds). The two base turns use TURN_SECONDS.
 T, M = TURN_SECONDS, MOVE_SECONDS
-EMPTY_STEPS = [("home", M), ("lift", M), ("carry", T), ("lift", T), ("home", M)]
+EMPTY_STEPS = [("home", M), ("lift", M), ("tuck", M), ("carry", T), ("tuck", T),
+               ("lift", M), ("home", M)]
 BLOCK_STEPS = [("home", M), ("ready", M), ("reach", M), ("grab", M), ("lift", M),
-               ("carry", T), ("lift", T), ("grab", M), ("reach", M), ("rise", M),
+               ("tuck", M), ("carry", T), ("tuck", T), ("lift", M),
+               ("grab", M), ("reach", M), ("rise", M),
                ("ready", M), ("home", M)]
+LOW_EMPTY_STEPS = [("home", M), ("lift_low", M), ("carry_low", T), ("lift_low", T), ("home", M)]
+LOW_BLOCK_STEPS = [("home", M), ("ready", M), ("reach", M), ("grab", M), ("lift_low", M),
+                   ("carry_low", T), ("lift_low", T), ("grab", M), ("reach", M),
+                   ("rise", M), ("ready", M), ("home", M)]
 
 
 # -----------------------------------------------------------------------------
@@ -141,6 +160,10 @@ def main():
     parser = argparse.ArgumentParser(description="Read the battery voltage during the carry turn.")
     parser.add_argument("--dry-run", action="store_true", help="print the moves without moving the arm")
     parser.add_argument("--block", action="store_true", help="pick a block up from the + for the test")
+    parser.add_argument("--low", action="store_true",
+                        help="lift only half way and turn at that height (like stack_block.py)")
+    parser.add_argument("--base-only", action="store_true",
+                        help="during the two turns, send only the base, not all five joints")
     args = parser.parse_args()
 
     if args.dry_run:
@@ -150,7 +173,10 @@ def main():
     import safe_arm
     import poses
 
-    steps = BLOCK_STEPS if args.block else EMPTY_STEPS
+    if args.low:
+        steps = LOW_BLOCK_STEPS if args.block else LOW_EMPTY_STEPS
+    else:
+        steps = BLOCK_STEPS if args.block else EMPTY_STEPS
 
     if args.dry_run:
         safe_arm.time = types.SimpleNamespace(sleep=lambda seconds: None)
@@ -175,7 +201,14 @@ def main():
         for number, (name, seconds) in enumerate(steps, start=1):
             print(f"Step {number}/{len(steps)}: {name} ({seconds}s)")
             log.set_step(f"{number}: {name}")
-            poses.go_to(name, seconds=seconds)
+            turning = seconds == TURN_SECONDS
+            if args.base_only and turning:
+                # Only the base: the other joints get no command at all.
+                base = dict(poses.POSES[name])["base"]
+                print(f"  (base only: base -> {base})")
+                safe_arm.move_many([("base", base)], seconds)
+            else:
+                poses.go_to(name, seconds=seconds)
             done += 1
             # Pause between moves. In a dry run, a short pause so the reader
             # still gets a few pretend readings for each step.

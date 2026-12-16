@@ -29,8 +29,10 @@ import safe_arm  # our toolbox: limits, check() and move_many()
 
 # How hard the gripper squeezes a block, used by "grab" and "lift".
 # Lower = tighter (1500 = fully closed). 1650 only just touched the block and
-# dropped it, so we try 1625. If the gripper buzzes, go back up by 25.
-GRIP = 1625
+# dropped it, so we tried 1625. The block still slipped out during the carry
+# turn, so 1600 squeezed one step harder, then 1575 one more. If the gripper
+# buzzes loudly or gets warm, go back up by 25.
+GRIP = 1575
 
 # Base position that points the arm at the Stacking area, found with jog.py.
 # 550 is near the end of the servo's range (500). If the base buzzes or clicks
@@ -82,6 +84,31 @@ POSES = {
         ("shoulder", 1600),
         ("base", 1500),
     ],
+    # Lift, with the upper arm pulled in more upright (shoulder 1600 -> 1500),
+    # so the block is closer to the base. Found with jog_pose.py. At lift
+    # height the arm is stretched far out, the forearm servo works near its
+    # limit holding a block, and during the turn it got pushed out of place
+    # and jerked (even with no command sent to it). Tucked in, it works less.
+    "tuck": [
+        ("gripper", GRIP),
+        ("wrist", 1200),
+        ("forearm", 1700),
+        ("shoulder", 1500),
+        ("base", 1500),
+    ],
+    # Half-way lift: the block is lifted only about half way, so it moves and
+    # swings less. Found with jog_pose.py: first worked out as half way
+    # between "grab" and "lift" (shoulder 1875), which carried the block fine
+    # but leaned the arm far out, and the forearm jerked during the turn. So
+    # the shoulder was pulled in to 1775 (block closer to the base, still
+    # clear of the controller board and the other blocks).
+    "lift_low": [
+        ("gripper", GRIP),
+        ("wrist", 1150),
+        ("forearm", 1875),
+        ("shoulder", 1775),
+        ("base", 1500),
+    ],
     # The ready arm position with the gripper still WIDE OPEN. Used after
     # letting go: the arm lifts clear of the block first, then closes at
     # "ready". (Going straight from reach to ready closed the fingers on the
@@ -94,14 +121,25 @@ POSES = {
         ("base", 1500),
     ],
     # --- Stacking area (Benchmark 2) ---------------------------------------
-    # The base turns to STACK_BASE (550) only at lift height, so the block and
-    # fingers stay clear of the other blocks while turning.
-    # Carrying the block: lift height, turned to the Stacking area.
+    # The base turns to STACK_BASE (550) only when the arm is up high and
+    # tucked in, so the block and fingers stay clear of the other blocks.
+    # Carrying the block: the "tuck" position, turned to the Stacking area.
     "carry": [
         ("gripper", GRIP),
         ("wrist", 1200),
         ("forearm", 1700),
-        ("shoulder", 1600),
+        ("shoulder", 1500),
+        ("base", STACK_BASE),
+    ],
+    # Carrying at half-way height: "lift_low", turned to the Stacking area.
+    # Used by stack_block.py (one block on an empty Stacking area). Not for
+    # stack_tower.py: a low carry could hit the tower, so that one keeps
+    # carrying up high ("carry").
+    "carry_low": [
+        ("gripper", GRIP),
+        ("wrist", 1150),
+        ("forearm", 1875),
+        ("shoulder", 1775),
         ("base", STACK_BASE),
     ],
     # Lowered over the Stacking area, block just above the table.

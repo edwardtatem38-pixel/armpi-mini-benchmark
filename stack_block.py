@@ -3,10 +3,10 @@
 # -----------------------------------------------------------------------------
 # Benchmark 2: picks the block up from the "+" square and carries it to the
 # Stacking area, as ONE automatic action:
-#   home -> ready -> reach -> grab -> lift -> carry -> stack_hover ->
+#   home -> ready -> reach -> grab -> lift_low -> carry_low -> stack_hover ->
 #   stack_down -> stack_open -> stack_rise -> ready -> home
-# The base only turns at lift height ("carry"), so the block and fingers stay
-# clear of the other blocks. After letting go, "stack_rise" lifts clear with
+# The block is only lifted half way ("lift_low") and turned at that height
+# ("carry_low"): less movement, so the block swings less in the gripper. After letting go, "stack_rise" lifts clear with
 # the gripper still open, like "rise" in pick_and_place.py.
 # No "Press Enter" between steps, so it can be started by a script or by
 # Claude Code. Every move still goes through safe_arm's limit checks.
@@ -50,8 +50,8 @@ STEPS = [
     ("ready",       "lean out over the blocks"),
     ("reach",       "go down, gripper wide open around the block"),
     ("grab",        "squeeze the block"),
-    ("lift",        "lift the block"),
-    ("carry",       "turn to the Stacking area, block held up high", TURN_SECONDS),
+    ("lift_low",    "lift the block half way"),
+    ("carry_low",   "turn to the Stacking area at half-way height", TURN_SECONDS),
     ("stack_hover", "lower the block to just above the Stacking area"),
     ("stack_down",  "set the block down on the Stacking area"),
     ("stack_open",  "let go"),

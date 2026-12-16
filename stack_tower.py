@@ -7,7 +7,7 @@
 #   round 2 -> layer 1 (on top of 1 block)
 #   round 3 -> layer 2 (on top of 2 blocks)
 # One round is:
-#   ready -> reach -> grab -> lift -> carry -> hover -> down -> open ->
+#   ready -> reach -> grab -> lift -> tuck -> carry -> hover -> down -> open ->
 #   stack_rise -> ready
 # Only hover, down and open change from layer to layer (see LAYERS below).
 # The tower starts and ends at "home".
@@ -69,6 +69,7 @@ def round_steps(layer):
         ("reach",      "go down, gripper wide open around the block"),
         ("grab",       "squeeze the block"),
         ("lift",       "lift the block"),
+        ("tuck",       "pull the block in closer to the base"),
         ("carry",      "turn to the Stacking area, block held up high", TURN_SECONDS),
         (hover,        f"lower the block to just above layer {layer}"),
         (down,         f"set the block down on layer {layer}"),
