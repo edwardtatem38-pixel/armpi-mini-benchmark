@@ -1,5 +1,7 @@
 # ArmPi mini: pick, place and stack, from scratch
 
+![The arm picking a block up and carrying it to the Stacking area](media/armpi_stack.gif)
+
 Python code for a **Hiwonder ArmPi mini** robot arm (5 PWM servos, TurboPi HAT,
 Raspberry Pi 5), written step by step, from a first "move each joint" test up
 to carrying blocks to a stacking area. Every step was tested on the real arm,
@@ -14,12 +16,12 @@ repository was found by hand on this arm with the jog tools below.
 | Benchmark | Task | Status |
 |-----------|------|--------|
 | 1 | Pick a block up from the "+" square, lift it, and put it back (`pick_and_place.py`) | ✅ works |
-| 2 | Pick a block up and carry it to the Stacking area (`stack_block.py`) | ✅ works |
+| 2 | Pick a block up and carry it to the Stacking area (`stack_block.py`) | ✅ works in most runs (see *Known issues*) |
 | 2b | Stack a tower of 3 blocks (`stack_tower.py`) | 🔧 in progress |
 
 The stacking heights for layers 1 and 2 were measured with `jog_pose.py`
 (no ruler needed: put a block on the stack and close the gripper on it).
-The tower is still being tuned: see *Current problem* below.
+The tower is still being tuned: see *Known issues* below.
 
 ## How the code is organised
 
@@ -56,13 +58,15 @@ Servo IDs: 1 gripper, 2 wrist, 3 forearm, 4 shoulder, 5 base. PWM 500-2500,
 | ready | 1650, 1200, 1700, 1600, 1500 | leaning out over the work area |
 | reach | 1800, 1125, 2075, 2150, 1500 | gripper open around the block on "+" |
 | grab | GRIP, 1125, 2075, 2150, 1500 | squeeze the block |
-| lift | GRIP, 1200, 1700, 1600, 1500 | block held up high |
-| carry | GRIP, 1200, 1700, 1600, 550 | turned to the Stacking area, up high |
+| lift_low | GRIP, 1150, 1875, 1775, 1500 | block lifted half way, arm tucked in |
+| carry_low | GRIP, 1150, 1875, 1775, 550 | turned to the Stacking area at that height (`stack_block.py`) |
+| tuck | GRIP, 1200, 1700, 1500, 1500 | block held up high, arm tucked in |
+| carry | GRIP, 1200, 1700, 1500, 550 | turned to the Stacking area, up high (`stack_tower.py`, clears the tower) |
 | stack_down | GRIP, 1125, 2075, 2150, 550 | layer 0: block on the table |
 | stack_down_1 | GRIP, 1125, 1925, 2150, 550 | layer 1: on top of 1 block (measured) |
 | stack_down_2 | GRIP, 975, 1775, 2000, 550 | layer 2: on top of 2 blocks (measured) |
 
-`GRIP` (in `poses.py`) is how hard the gripper squeezes. The full list, with a
+`GRIP` (in `poses.py`, now 1575) is how hard the gripper squeezes: lower is tighter. The full list, with a
 comment on how each pose was found, is in `poses.py`.
 
 ## Running it
@@ -94,7 +98,7 @@ Only one script can use the board at a time, so quit any jog tool first.
 | `jog_pose.py` | start at a named pose, nudge joints from there, print the values (used to measure the stacking heights) |
 | `stack_tower.py` | stack 3 blocks, waiting for a new block on the "+" before each one (in progress) |
 | `check_battery.py` | read the battery voltage (never moves the arm) |
-| `turn_power_test.py` | log the battery voltage during every step of the carry turn |
+| `turn_power_test.py` | log the battery voltage during every step of the carry turn (`--block`, `--base-only`, `--low`) |
 
 ## Debugging notes (the interesting part)
 
@@ -112,15 +116,27 @@ Robots fail in the real world, not in the code. Some things this project ran int
   0.2 V while holding a block (normal load), and jumps back the moment the
   block falls, which pinpointed *when* it fell. Frame-by-frame video showed
   the block held by its fingertips and swinging when the base starts and
-  stops. With an empty gripper the arm turns cleanly.
+  stops. Fixes: a slower turn (7 s), a stronger grip (`GRIP` 1650 → 1575),
+  and carrying the block only half way up, so it has less room to swing.
+- **The forearm jumping up during the turn, with no command sent to it.**
+  The code sends the same forearm position before and during the turn
+  (checked with `--dry-run`), the battery was full (8.3 V), and it still
+  happened when the turn sent *only* the base (`turn_power_test.py
+  --base-only`). So the cause was physical: with the arm leaning far out,
+  the weight of the block was pushing the forearm servo out of position.
+  Fix: tuck the shoulder in while carrying (1600 → 1500 up high,
+  1875 → 1775 at half-way height), found by hand with `jog_pose.py`.
 
-### Current problem
+### Known issues
 
-With a block held, the forearm sometimes jumps up in the middle of the carry
-turn, and the block falls. The code sends the same forearm position before
-and during the turn (checked with `--dry-run`), so the cause is physical or
-electrical. Being tested now: a slower turn (7 s instead of 3.5 s), a fully
-charged battery, and the grip strength.
+- **An occasional forearm jerk** still happens in a minority of runs, even
+  with the tucked carry. Next test: hold the carry pose still for 30 s. If
+  it twitches with nothing moving, the cause is the servo's signal or power;
+  if only during the turn, it is the load.
+- **An occasional dropped block.** Probably placement: a block slightly off
+  the "+" is pinched near its bottom and tips. Next test: a tape mark at the
+  grab spot.
+- **The 3-block tower** (`stack_tower.py`) is not reliable yet.
 
 ## Hardware
 
