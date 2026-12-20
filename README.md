@@ -16,7 +16,7 @@ repository was found by hand on this arm with the jog tools below.
 | Benchmark | Task | Status |
 |-----------|------|--------|
 | 1 | Pick a block up from the "+" square, lift it, and put it back (`pick_and_place.py`) | ✅ works |
-| 2 | Pick a block up and carry it to the Stacking area (`stack_block.py`) | ✅ works in most runs (see *Known issues*) |
+| 2 | Pick a block up and carry it to the Stacking area (`stack_block.py`) | ✅ 5 of 5 clean runs with the low grab |
 | 2b | Stack a tower of 3 blocks (`stack_tower.py`) | 🔧 in progress |
 
 The stacking heights for layers 1 and 2 were measured with `jog_pose.py`
@@ -56,13 +56,13 @@ Servo IDs: 1 gripper, 2 wrist, 3 forearm, 4 shoulder, 5 base. PWM 500-2500,
 |------|--------|----------|
 | home | 1500, 1500, 1500, 1500, 1500 | start and finish |
 | ready | 1650, 1200, 1700, 1600, 1500 | leaning out over the work area |
-| reach | 1800, 1125, 2075, 2150, 1500 | gripper open around the block on "+" |
-| grab | GRIP, 1125, 2075, 2150, 1500 | squeeze the block |
+| reach | 1800, 925, 1600, 2450, 1500 | gripper open, fingers hanging straight down around the block on "+" |
+| grab | GRIP, 925, 1600, 2450, 1500 | squeeze the block low down, with most of each finger |
 | lift_low | GRIP, 1150, 1875, 1775, 1500 | block lifted half way, arm tucked in |
 | carry_low | GRIP, 1150, 1875, 1775, 550 | turned to the Stacking area at that height (`stack_block.py`) |
 | tuck | GRIP, 1200, 1700, 1500, 1500 | block held up high, arm tucked in |
 | carry | GRIP, 1200, 1700, 1500, 550 | turned to the Stacking area, up high (`stack_tower.py`, clears the tower) |
-| stack_down | GRIP, 1125, 2075, 2150, 550 | layer 0: block on the table |
+| stack_down | GRIP, 925, 1600, 2450, 550 | layer 0: block on the table (the grab position, turned) |
 | stack_down_1 | GRIP, 1125, 1925, 2150, 550 | layer 1: on top of 1 block (measured) |
 | stack_down_2 | GRIP, 975, 1775, 2000, 550 | layer 2: on top of 2 blocks (measured) |
 
@@ -79,6 +79,9 @@ Real run (moves the arm: block squarely on the "+", battery switched on,
 hand near the power switch, Ctrl+C stops new moves):
 
     /usr/bin/python stack_block.py
+
+The speed can be changed for testing: `--move-seconds` (default 1.5) and
+`--turn-seconds` (default 3.0).
 
 Only one script can use the board at a time, so quit any jog tool first.
 
@@ -99,14 +102,17 @@ Only one script can use the board at a time, so quit any jog tool first.
 | `stack_tower.py` | stack 3 blocks, waiting for a new block on the "+" before each one (in progress) |
 | `check_battery.py` | read the battery voltage (never moves the arm) |
 | `turn_power_test.py` | log the battery voltage during every step of the carry turn (`--block`, `--base-only`, `--low`) |
+| `hold_test.py` | hold the arm completely still for 30 s and log the voltage (does a joint move with no command?) |
+| `jerk_test.py` | four one-joint-at-a-time tests to find what makes the forearm jerk |
 
 ## Debugging notes (the interesting part)
 
 Robots fail in the real world, not in the code. Some things this project ran into:
 
-- **Weak, jerky servos: the battery pack was switched off.** The arm still
-  moved, powered through the Pi, but weakly. `check_battery.py` showed
-  4.54 V instead of 7.64 V with the pack on. Now every session starts with a
+- **Weak, jerky servos: the battery pack was switched off** (twice). The arm
+  still moved, powered through the Pi, but weakly: `check_battery.py` showed
+  about 4.5 V instead of 7.6 to 8.3 V with the pack on, and in a 30 s hold
+  the forearm sagged with no command sent. Now every session starts with a
   battery check.
 - **Dragging the block after letting go.** Going straight from "reach" to
   "ready" closed the fingers on the way up and pulled the block off the
@@ -122,21 +128,46 @@ Robots fail in the real world, not in the code. Some things this project ran int
   The code sends the same forearm position before and during the turn
   (checked with `--dry-run`), the battery was full (8.3 V), and it still
   happened when the turn sent *only* the base (`turn_power_test.py
-  --base-only`). So the cause was physical: with the arm leaning far out,
-  the weight of the block was pushing the forearm servo out of position.
-  Fix: tuck the shoulder in while carrying (1600 → 1500 up high,
-  1875 → 1775 at half-way height), found by hand with `jog_pose.py`.
+  --base-only`). The first guess was the load: with the arm leaning far
+  out, the block's weight pushing the forearm servo out of position.
+  Tucking the shoulder in while carrying (1600 → 1500 up high, 1875 → 1775
+  at half-way height) made it rarer, but it kept coming back.
+- **What fixed the forearm jerk: quicker moves.** More
+  tests ruled out, one at a time: the battery (`hold_test.py` holding still
+  for 30 s at 8.2 V: no movement), the cable (wiggled during a hold: no
+  twitch), interference from other servos and the block's weight
+  (`jerk_test.py`: no jerk when moving one joint at a time). Hiwonder's own
+  examples use quick moves (about 0.2 to 1.5 s), while this code used 3.5 s
+  moves and a 7 s turn, and at that speed the forearm jerked in many turns.
+  Quicker speeds, 5 runs each:
+
+  | Moves | Turn | Forearm jerks | Drops |
+  |-------|------|---------------|-------|
+  | 1.5 s | 2 s | 1 of 5 | 2 of 5 |
+  | 1.5 s | 3 s | 0 of 5 | 0 of 5 |
+
+  1.5 s moves and a 3 s turn are now the defaults in `stack_block.py`.
+- **The block spinning in the gripper: a grab that was too high.** The old
+  grab pinched the block near its top with the fingertips, at an angle, so
+  it pivoted between them. Squeezing harder did not help: even with the
+  gripper closed far past the block, it still spun. The fix was the grab
+  position. The safe limits were widened (forearm and shoulder to 2450,
+  gripper to 700) and a new low reach was found with `jog_pose.py`: the
+  shoulder leans further out and the forearm stays straighter, so the
+  fingers hang straight down and hold the block low, with most of each
+  finger. The placing poses were then matched to it (with the old ones, the
+  low-held block was let go in mid-air and fell). Result: 5 of 5 clean runs
+  at the default speed.
 
 ### Known issues
 
-- **An occasional forearm jerk** still happens in a minority of runs, even
-  with the tucked carry. Next test: hold the carry pose still for 30 s. If
-  it twitches with nothing moving, the cause is the servo's signal or power;
-  if only during the turn, it is the load.
-- **An occasional dropped block.** Probably placement: a block slightly off
-  the "+" is pinched near its bottom and tips. Next test: a tape mark at the
-  grab spot.
-- **The 3-block tower** (`stack_tower.py`) is not reliable yet.
+- **Small samples:** the results above are 5 runs each; more runs will firm
+  up the numbers.
+- **The shoulder works near its end** (2450 of 2500) in the low grab. If it
+  buzzes, 2425 is the first thing to try.
+- **The 3-block tower** (`stack_tower.py`) is not reliable yet: its layer
+  heights were measured with the old grab, and it still uses the old slower
+  speed.
 
 ## Hardware
 

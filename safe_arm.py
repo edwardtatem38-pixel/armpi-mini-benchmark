@@ -43,10 +43,22 @@ JOINTS = {"gripper": 1, "wrist": 2, "forearm": 3, "shoulder": 4, "base": 5}
 # Safe (low, high) limits for each servo ID, measured with jog.py.
 # To widen a joint later, change its line here (and record why in the report).
 LIMITS = {
-    1: (1500, 1800),  # gripper: 1500 = closed, 1800 = wide open (reach session)
+    1: (700, 1800),   # gripper: 1800 = wide open (reach session). Was 1500
+                      #   ("closed" in the first jog session), but at 1525 the
+                      #   block still spun in the fingers with no buzzing, and
+                      #   Hiwonder's own software closed this gripper much
+                      #   further. Widened to 700 to find a firmer grip: go
+                      #   down 25 at a time and stop at buzzing or heat.
+                      #   test_safe_arm.py uses 600 as its "too far" example.
     2: (700, 1800),   # wrist:    tested down to 700 in the reach session
-    3: (1200, 2075),  # forearm:  tested up to 2075 in the reach session
-    4: (1200, 2150),  # shoulder: tested up to 2150 in the reach session
+    3: (1200, 2450),  # forearm:  2075 was the reach session's lowest. Widened
+                      #   to 2450 (near the servo's end, 2500) to find a lower
+                      #   grab: fingers holding the block lower down, for more
+                      #   grip. Lower it 25 at a time and stop before the
+                      #   fingertips or the arm touch the table.
+    4: (1200, 2450),  # shoulder: 2150 was the reach session's furthest out.
+                      #   Widened to 2450 (near the servo's end, 2500) for the
+                      #   same lower-grab test.
     5: (550, 1800),   # base:     550 = turned to the Stacking area (Benchmark 2).
                       #           550 is near the servo's end (500): if it buzzes
                       #           there, try 575 or 600 instead.

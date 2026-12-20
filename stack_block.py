@@ -17,6 +17,12 @@
 #       Does NOT move the arm. Uses a pretend board that only prints what it
 #       would send. Safe to run any time, even with no arm connected.
 #
+#   /usr/bin/python stack_block.py --move-seconds 1.5 --turn-seconds 2
+#       The same real run at a different speed: --move-seconds sets how long
+#       each normal move takes (default 1.5), --turn-seconds how long the two
+#       base turns take (default 3.0). Used to find the speed that stops the
+#       forearm jerk and the drops (see MOVE_SECONDS below).
+#
 #   /usr/bin/python stack_block.py
 #       MOVES THE ARM. Only run it while you are at the arm:
 #         - quit jog.py first (only one script can use the board),
@@ -36,27 +42,34 @@ import sys       # lets us swap in the pretend board, and set the exit code
 import time      # for the countdown and the pauses between moves
 import types     # builds the pretend board module for --dry-run
 
-MOVE_SECONDS = 3.5  # a little slower than test_grab.py, since nobody presses Enter
+# Move speeds. History: first 3.5 s moves and 3.5 s turns (the block swung
+# and fell in the turn), then 7 s turns (the forearm jerked in the middle of
+# slow turns, even with no command sent to it and a full battery). Hiwonder's
+# own examples use quick moves (about 0.2 to 1.5 s), so faster speeds were
+# tested with --move-seconds and --turn-seconds, 5 runs each:
+#   moves 1.5 s, turns 2 s: 1 jerk, 2 drops
+#   moves 1.5 s, turns 3 s: 0 jerks, 0 drops   <- now the default
+MOVE_SECONDS = 1.5   # each normal move
 PAUSE_SECONDS = 1.0  # rest between moves, so each step is easy to see
-TURN_SECONDS = 7.0   # the base turns (carry, and the turn back) go slower: at
-                     # 3.5 s the held block swung in the fingertips when the
-                     # base stopped, pushed the forearm, and fell out
+TURN_SECONDS = 3.0   # the two base turns (carry, and the turn back)
 COUNTDOWN = 3        # seconds of warning before the first real move
 
-# Each step is (pose name, what it should do), and optionally its own time in
-# seconds. Steps without a time use MOVE_SECONDS.
+# Each step is (pose name, what it should do), and optionally "turn" for the
+# two base turns. Turn steps use the turn time (TURN_SECONDS, or
+# --turn-seconds); all the others use the move time (MOVE_SECONDS, or
+# --move-seconds).
 STEPS = [
     ("home",        "start position"),
     ("ready",       "lean out over the blocks"),
     ("reach",       "go down, gripper wide open around the block"),
     ("grab",        "squeeze the block"),
     ("lift_low",    "lift the block half way"),
-    ("carry_low",   "turn to the Stacking area at half-way height", TURN_SECONDS),
+    ("carry_low",   "turn to the Stacking area at half-way height", "turn"),
     ("stack_hover", "lower the block to just above the Stacking area"),
     ("stack_down",  "set the block down on the Stacking area"),
     ("stack_open",  "let go"),
     ("stack_rise",  "lift clear of the block, gripper still open"),
-    ("ready",       "turn back and close the gripper, up high", TURN_SECONDS),
+    ("ready",       "turn back and close the gripper, up high", "turn"),
     ("home",        "finish"),
 ]
 
@@ -94,7 +107,14 @@ def main():
     parser = argparse.ArgumentParser(description="Carry the block from the + square to the Stacking area.")
     parser.add_argument("--dry-run", action="store_true",
                         help="print the moves without moving the arm")
+    parser.add_argument("--move-seconds", type=float, default=MOVE_SECONDS,
+                        help=f"how long each normal move takes (default {MOVE_SECONDS})")
+    parser.add_argument("--turn-seconds", type=float, default=TURN_SECONDS,
+                        help=f"how long the two base turns take (default {TURN_SECONDS})")
     args = parser.parse_args()
+    for option, value in (("--move-seconds", args.move_seconds), ("--turn-seconds", args.turn_seconds)):
+        if not 0.5 <= value <= 10:
+            parser.error(f"{option} must be between 0.5 and 10 seconds (got {value})")
 
     if args.dry_run:
         use_pretend_board()
@@ -106,9 +126,11 @@ def main():
     if args.dry_run:
         # No real servos, so no need to wait for them.
         safe_arm.time = types.SimpleNamespace(sleep=lambda seconds: None)
-        print("DRY RUN: checking every step. The arm will NOT move.\n")
+        print("DRY RUN: checking every step. The arm will NOT move.")
     else:
         print("REAL RUN: the arm WILL move. Press Ctrl+C at any time to stop.")
+    print(f"Speed: moves {args.move_seconds}s, turns {args.turn_seconds}s\n")
+    if not args.dry_run:
         for n in range(COUNTDOWN, 0, -1):
             print(f"  starting in {n}...")
             time.sleep(1)
@@ -118,7 +140,7 @@ def main():
     done = 0
     try:
         for number, (name, what, *own_time) in enumerate(STEPS, start=1):
-            seconds = own_time[0] if own_time else MOVE_SECONDS
+            seconds = args.turn_seconds if own_time == ["turn"] else args.move_seconds
             print(f"Step {number}/{len(STEPS)}: {name} ({what}, {seconds}s)")
             poses.go_to(name, seconds=seconds)
             done += 1

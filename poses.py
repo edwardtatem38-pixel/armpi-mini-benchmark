@@ -59,20 +59,26 @@ POSES = {
     ],
     # Gripper pointing straight down, fingertips just above the table on the
     # "+" square, wide open around a block. Found with jog.py.
+    # Low reach (December 2026), found with jog_pose.py: the shoulder leans
+    # further out and the forearm stays straighter, so the fingers hang
+    # straight down and reach low on the block. More of each finger touches
+    # the block, for more grip. The old reach (1800, 1125, 2075, 2150, 1500)
+    # pinched the block near its top with the fingertips, and it spun.
+    # The shoulder (2450) is near the servo's end: if it buzzes, try 2425.
     "reach": [
         ("gripper", 1800),
-        ("wrist", 1125),
-        ("forearm", 2075),
-        ("shoulder", 2150),
+        ("wrist", 925),
+        ("forearm", 1600),
+        ("shoulder", 2450),
         ("base", 1500),
     ],
     # The same as reach, with the gripper closed on the block. 1650 only just
     # touched the block and it slipped out when lifted, so it squeezes to GRIP.
     "grab": [
         ("gripper", GRIP),
-        ("wrist", 1125),
-        ("forearm", 2075),
-        ("shoulder", 2150),
+        ("wrist", 925),
+        ("forearm", 1600),
+        ("shoulder", 2450),
         ("base", 1500),
     ],
     # The ready arm position, but the gripper keeps squeezing at GRIP, so the
@@ -143,27 +149,33 @@ POSES = {
         ("base", STACK_BASE),
     ],
     # Lowered over the Stacking area, block just above the table.
+    # Matched to the low grab (December 2026): stack_down with the shoulder
+    # pulled in by 100. An estimate, not measured yet: check the clearance.
+    # Old (high grab): GRIP, 1125, 1975, 2150, STACK_BASE.
     "stack_hover": [
         ("gripper", GRIP),
-        ("wrist", 1125),
-        ("forearm", 1975),
-        ("shoulder", 2150),
+        ("wrist", 925),
+        ("forearm", 1600),
+        ("shoulder", 2350),
         ("base", STACK_BASE),
     ],
-    # Block set down on the Stacking area, still held.
+    # Block set down on the Stacking area, still held. The same arm position
+    # as "grab", turned to STACK_BASE: the Stacking area is the same distance
+    # from the base as the "+". With the old placing height the low-grabbed
+    # block was let go in mid-air and fell. Old: GRIP, 1125, 2075, 2150.
     "stack_down": [
         ("gripper", GRIP),
-        ("wrist", 1125),
-        ("forearm", 2075),
-        ("shoulder", 2150),
+        ("wrist", 925),
+        ("forearm", 1600),
+        ("shoulder", 2450),
         ("base", STACK_BASE),
     ],
-    # Let go: gripper wide open, arm still down.
+    # Let go: gripper wide open, arm still down (= "reach", turned).
     "stack_open": [
         ("gripper", 1800),
-        ("wrist", 1125),
-        ("forearm", 2075),
-        ("shoulder", 2150),
+        ("wrist", 925),
+        ("forearm", 1600),
+        ("shoulder", 2450),
         ("base", STACK_BASE),
     ],
     # Lift clear of the block with the gripper still open (like "rise").

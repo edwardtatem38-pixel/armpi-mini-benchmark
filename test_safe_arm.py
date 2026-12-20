@@ -32,10 +32,10 @@ try:
         print(f"  Refused as expected: {error}")
 
     # --- 3. Refused group move ----------------------------------------------
-    print("\nNow a group move: wrist to 1700 (fine) and gripper to 1400 (too far closed).")
+    print("\nNow a group move: wrist to 1700 (fine) and gripper to 600 (too far closed).")
     print("Because one target is unsafe, NOTHING should move, not even the wrist.")
     try:
-        safe_arm.move_many([("wrist", 1700), ("gripper", 1400)], seconds=MOVE_SECONDS)
+        safe_arm.move_many([("wrist", 1700), ("gripper", 600)], seconds=MOVE_SECONDS)
         print("  PROBLEM: the group move was not refused. Stop and check safe_arm.py.")
     except safe_arm.UnsafeMoveError as error:
         print(f"  Refused as expected: {error}")
