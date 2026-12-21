@@ -4,12 +4,14 @@
 
 Python code for a **Hiwonder ArmPi mini** robot arm (5 PWM servos, TurboPi HAT,
 Raspberry Pi 5), written step by step, from a first "move each joint" test up
-to carrying blocks to a stacking area. Every step was tested on the real arm,
-filmed, and written up in a project report, so the repository doubles as a
+to carrying blocks to a stacking area and building a 3-block tower. Every
+step was tested on the real arm, filmed, and written up in a project report, so the repository doubles as a
 benchmark: each script is a measured, repeatable task.
 
 No vendor demo code or vendor poses are used: every position in this
-repository was found by hand on this arm with the jog tools below.
+repository was found by hand on this arm with the jog tools below. The only
+vendor numbers used are Hiwonder's published link lengths for the ArmPi mini,
+to check the stacking poses with a little geometry (see *Debugging notes*).
 
 ## What it does
 
@@ -17,11 +19,12 @@ repository was found by hand on this arm with the jog tools below.
 |-----------|------|--------|
 | 1 | Pick a block up from the "+" square, lift it, and put it back (`pick_and_place.py`) | ✅ works |
 | 2 | Pick a block up and carry it to the Stacking area (`stack_block.py`) | ✅ 5 of 5 clean runs with the low grab |
-| 2b | Stack a tower of 3 blocks (`stack_tower.py`) | 🔧 in progress |
+| 2b | Stack a tower of 3 blocks (`stack_tower.py`) | ✅ works: full 3-block tower filmed, still standing at the end |
 
-The stacking heights for layers 1 and 2 were measured with `jog_pose.py`
-(no ruler needed: put a block on the stack and close the gripper on it).
-The tower is still being tuned: see *Known issues* below.
+Each layer of the tower has its own measured pose (`stack_down`,
+`stack_down_1`, `stack_down_2`), found with `jog_pose.py` while holding a block
+over the real stack. Layer 2 was first worked out with the geometry below,
+then checked and fine-tuned by hand.
 
 ## How the code is organised
 
@@ -62,9 +65,9 @@ Servo IDs: 1 gripper, 2 wrist, 3 forearm, 4 shoulder, 5 base. PWM 500-2500,
 | carry_low | GRIP, 1150, 1875, 1775, 550 | turned to the Stacking area at that height (`stack_block.py`) |
 | tuck | GRIP, 1200, 1700, 1500, 1500 | block held up high, arm tucked in |
 | carry | GRIP, 1200, 1700, 1500, 550 | turned to the Stacking area, up high (`stack_tower.py`, clears the tower) |
-| stack_down | GRIP, 925, 1600, 2450, 550 | layer 0: block on the table (the grab position, turned) |
-| stack_down_1 | GRIP, 1125, 1925, 2150, 550 | layer 1: on top of 1 block (measured) |
-| stack_down_2 | GRIP, 975, 1775, 2000, 550 | layer 2: on top of 2 blocks (measured) |
+| stack_down | GRIP, 800, 1650, 2450, 550 | layer 0: block on the table, in the middle of the square (measured) |
+| stack_down_1 | GRIP, 700, 1700, 2275, 550 | layer 1: on top of 1 block, wrist angled to line up (measured) |
+| stack_down_2 | GRIP, 850, 2075, 1875, 550 | layer 2: on top of 2 blocks (calculated, then measured) |
 
 `GRIP` (in `poses.py`, now 1575) is how hard the gripper squeezes: lower is tighter. The full list, with a
 comment on how each pose was found, is in `poses.py`.
@@ -99,7 +102,7 @@ Only one script can use the board at a time, so quit any jog tool first.
 | `pick_and_place.py` | Benchmark 1 as one automatic run |
 | `stack_block.py` | Benchmark 2: carry a block to the Stacking area |
 | `jog_pose.py` | start at a named pose, nudge joints from there, print the values (used to measure the stacking heights) |
-| `stack_tower.py` | stack 3 blocks, waiting for a new block on the "+" before each one (in progress) |
+| `stack_tower.py` | stack 3 blocks, waiting for a new block on the "+" before each one |
 | `check_battery.py` | read the battery voltage (never moves the arm) |
 | `turn_power_test.py` | log the battery voltage during every step of the carry turn (`--block`, `--base-only`, `--low`) |
 | `hold_test.py` | hold the arm completely still for 30 s and log the voltage (does a joint move with no command?) |
@@ -158,16 +161,39 @@ Robots fail in the real world, not in the code. Some things this project ran int
   finger. The placing poses were then matched to it (with the old ones, the
   low-held block was let go in mid-air and fell). Result: 5 of 5 clean runs
   at the default speed.
+- **The tower leaning out of line: each layer reached a different
+  distance.** Layer 0 was a copy of the grab pose, turned to the Stacking
+  area. Photos showed block 1 landing half a block further from the base
+  than block 2, and video showed block 3 placed *beside* the tower. To see
+  why, the joint values were turned into a gripper position with simple
+  geometry, using Hiwonder's link lengths for the ArmPi mini (8.8, 5.8, 6.2
+  and 9.5 cm) and about 11 PWM steps per degree:
+
+  | Pose | Reach from the base |
+  |------|---------------------|
+  | old layer 0 (grab, turned) | 17.2 cm |
+  | layer 1 (measured) | 14.9 cm |
+  | old layer 2 | 18.4 cm |
+
+  Layer 0 was re-measured to reach 14.8 cm. The geometry then said the two
+  measured layers were 2.9 cm apart in height (a block is 3 cm), so it was
+  good enough to work out layer 2: same reach, one block higher. That pose
+  was checked by hand and fine-tuned (it reaches 15.0 cm). With all three
+  layers at the same reach, the full tower stacked and stayed standing.
 
 ### Known issues
 
 - **Small samples:** the results above are 5 runs each; more runs will firm
   up the numbers.
-- **The shoulder works near its end** (2450 of 2500) in the low grab. If it
-  buzzes, 2425 is the first thing to try.
-- **The 3-block tower** (`stack_tower.py`) is not reliable yet: its layer
-  heights were measured with the old grab, and it still uses the old slower
-  speed.
+- **The shoulder works near its end** (2450 of 2500) in the low grab and in
+  layer 0 of the tower. If it buzzes, 2425 is the first thing to try.
+- **The 3-block tower** has one full filmed run so far: more runs will give
+  a success count. It still uses the older, slower speed (3.5 s moves, 7 s
+  turns) that made the forearm jerk in `stack_block.py`; it did not jerk in
+  the tower run, but 1.5 s / 3 s is the next thing to try.
+- **The geometry is approximate.** Servo play and sag mean it is a few
+  millimetres to a centimetre off, so calculated poses are checked by hand
+  before they are used.
 
 ## Hardware
 
