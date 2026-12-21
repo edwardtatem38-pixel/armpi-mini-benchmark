@@ -50,7 +50,9 @@ LIMITS = {
                       #   further. Widened to 700 to find a firmer grip: go
                       #   down 25 at a time and stop at buzzing or heat.
                       #   test_safe_arm.py uses 600 as its "too far" example.
-    2: (700, 1800),   # wrist:    tested down to 700 in the reach session
+    2: (500, 1800),   # wrist:    700 was the reach session's lowest. Widened
+                      #   to 500 (the servo's end) to angle the gripper for
+                      #   lining block 2 up on block 1 (tower layer 1).
     3: (1200, 2450),  # forearm:  2075 was the reach session's lowest. Widened
                       #   to 2450 (near the servo's end, 2500) to find a lower
                       #   grab: fingers holding the block lower down, for more

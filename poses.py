@@ -149,13 +149,15 @@ POSES = {
         ("base", STACK_BASE),
     ],
     # Lowered over the Stacking area, block just above the table.
-    # Matched to the low grab (December 2026): stack_down with the shoulder
-    # pulled in by 100. An estimate, not measured yet: check the clearance.
+    # stack_down with the shoulder pulled in by 100.
+    # An estimate, not measured yet: check the clearance.
     # Old (high grab): GRIP, 1125, 1975, 2150, STACK_BASE.
+    # 22 December 2026: moved in to match the new stack_down (below).
+    # Was GRIP, 925, 1600, 2350.
     "stack_hover": [
         ("gripper", GRIP),
-        ("wrist", 925),
-        ("forearm", 1600),
+        ("wrist", 800),
+        ("forearm", 1650),
         ("shoulder", 2350),
         ("base", STACK_BASE),
     ],
@@ -163,18 +165,25 @@ POSES = {
     # as "grab", turned to STACK_BASE: the Stacking area is the same distance
     # from the base as the "+". With the old placing height the low-grabbed
     # block was let go in mid-air and fell. Old: GRIP, 1125, 2075, 2150.
+    # 22 December 2026: re-measured with jog_pose.py from stack_down_1.
+    # The "grab" copy put the block about half a block too far out, partly
+    # outside the square, while layer 1 lands centred. This pose reaches
+    # 14.8 cm from the base (kinematics maths), the same as layer 1 (14.9 cm);
+    # the old one reached 17.2 cm. Was GRIP, 925, 1600, 2450.
+    # Note: the shoulder is at its safe limit (2450).
     "stack_down": [
         ("gripper", GRIP),
-        ("wrist", 925),
-        ("forearm", 1600),
+        ("wrist", 800),
+        ("forearm", 1650),
         ("shoulder", 2450),
         ("base", STACK_BASE),
     ],
-    # Let go: gripper wide open, arm still down (= "reach", turned).
+    # Let go: gripper wide open, arm still down (stack_down, gripper open).
+    # 22 December 2026: was 1800, 925, 1600, 2450.
     "stack_open": [
         ("gripper", 1800),
-        ("wrist", 925),
-        ("forearm", 1600),
+        ("wrist", 800),
+        ("forearm", 1650),
         ("shoulder", 2450),
         ("base", STACK_BASE),
     ],
@@ -197,48 +206,62 @@ POSES = {
     # The "hover" poses were NOT measured: they are the "down" pose with the
     # forearm 100 higher (lower number), so the block comes down onto the
     # stack from above. Check them in the first real run.
+    # Layer 1 re-measured for the low grab (21 December 2026) with jog_pose.py
+    # from stack_rise: block 2 held at GRIP, lowered and lined up on block 1.
+    # The wrist angle (700) lines the block up with the one below.
+    # Hover is an estimate: the down pose with the shoulder pulled in by 100.
+    # Old (high grab): hover GRIP, 1125, 1825, 2150; down/open 1125, 1925, 2150.
     "stack_hover_1": [
         ("gripper", GRIP),
-        ("wrist", 1125),
-        ("forearm", 1825),
-        ("shoulder", 2150),
+        ("wrist", 700),
+        ("forearm", 1700),
+        ("shoulder", 2175),
         ("base", STACK_BASE),
     ],
     # Measured: block held on top of 1 block.
     "stack_down_1": [
         ("gripper", GRIP),
-        ("wrist", 1125),
-        ("forearm", 1925),
-        ("shoulder", 2150),
+        ("wrist", 700),
+        ("forearm", 1700),
+        ("shoulder", 2275),
         ("base", STACK_BASE),
     ],
     "stack_open_1": [
         ("gripper", 1800),
-        ("wrist", 1125),
-        ("forearm", 1925),
-        ("shoulder", 2150),
+        ("wrist", 700),
+        ("forearm", 1700),
+        ("shoulder", 2275),
         ("base", STACK_BASE),
     ],
+    # Layer 2 (22 December 2026): first calculated with the kinematics maths
+    # (GRIP, 800, 2000, 1975), then measured with jog_pose.py from that
+    # hover, holding block 3 on the green+red tower. Measured pose reaches
+    # 15.0 cm from the base (tower: 14.9 cm), gripper at about -54 degrees.
+    # The old values (from before the low grab) reached 18.4 cm and put the
+    # block beside the tower (video, 21 December).
+    # Old: hover GRIP, 975, 1675, 2000; down/open 975, 1775, 2000.
+    # Hover: the down pose with the shoulder pulled in by 100 (about 2.4 cm
+    # up). An estimate: check the clearance in the first run.
     "stack_hover_2": [
         ("gripper", GRIP),
-        ("wrist", 975),
-        ("forearm", 1675),
-        ("shoulder", 2000),
+        ("wrist", 850),
+        ("forearm", 2075),
+        ("shoulder", 1775),
         ("base", STACK_BASE),
     ],
-    # Measured: block held on top of 2 blocks.
+    # Block held on top of 2 blocks (measured).
     "stack_down_2": [
         ("gripper", GRIP),
-        ("wrist", 975),
-        ("forearm", 1775),
-        ("shoulder", 2000),
+        ("wrist", 850),
+        ("forearm", 2075),
+        ("shoulder", 1875),
         ("base", STACK_BASE),
     ],
     "stack_open_2": [
         ("gripper", 1800),
-        ("wrist", 975),
-        ("forearm", 1775),
-        ("shoulder", 2000),
+        ("wrist", 850),
+        ("forearm", 2075),
+        ("shoulder", 1875),
         ("base", STACK_BASE),
     ],
     # Gripper only (1650 = holds a block, 1500 = closed).
