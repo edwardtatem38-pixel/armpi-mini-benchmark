@@ -107,6 +107,8 @@ Only one script can use the board at a time, so quit any jog tool first.
 | `turn_power_test.py` | log the battery voltage during every step of the carry turn (`--block`, `--base-only`, `--low`) |
 | `hold_test.py` | hold the arm completely still for 30 s and log the voltage (does a joint move with no command?) |
 | `jerk_test.py` | four one-joint-at-a-time tests to find what makes the forearm jerk |
+| `kinematics.py` | geometry helper: servo values to gripper reach and height (`forward`) and back (`inverse`); never moves the arm |
+| `test_kinematics.py` | checks `kinematics.py` against the measured tower layers (no movement) |
 
 ## Debugging notes (the interesting part)
 
@@ -180,6 +182,8 @@ Robots fail in the real world, not in the code. Some things this project ran int
   good enough to work out layer 2: same reach, one block higher. That pose
   was checked by hand and fine-tuned (it reaches 15.0 cm). With all three
   layers at the same reach, the full tower stacked and stayed standing.
+  The maths is in `kinematics.py`; `python3 test_kinematics.py` checks it
+  against the measured layers.
 
 ### Known issues
 
